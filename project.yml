@@ -13,14 +13,14 @@ targets:
       - path: MinhThanhTone
         excludes:
           - "Resources/**"
+          - "Info.plist"
       - path: MinhThanhTone/Resources
         buildPhase: resources
-    info:
-      path: MinhThanhTone/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.minhthanh.karaoketone
         PRODUCT_NAME: MinhThanhTone
+        INFOPLIST_FILE: MinhThanhTone/Info.plist
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.9"
