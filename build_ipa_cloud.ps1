@@ -1,6 +1,6 @@
 param(
     [string]$RepoName = "MinhThanhTone-iOS",
-    [switch]$Public
+    [switch]$Private
 )
 
 $ErrorActionPreference = "Stop"
@@ -8,16 +8,9 @@ Set-Location $PSScriptRoot
 
 Write-Host "=== Kiem tra GitHub CLI (gh) ===" -ForegroundColor Cyan
 $authText = (gh auth status 2>&1 | Out-String)
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "Ban chua dang nhap GitHub CLI. Chay lenh sau truoc:" -ForegroundColor Yellow
-    Write-Host "  gh auth login -h github.com -w"
-    exit 1
-}
-
-if ($authText -notmatch "workflow") {
-    Write-Host "Token GitHub hien tai chua co quyen 'workflow' de day file .github/workflows/build-ipa.yml." -ForegroundColor Yellow
-    Write-Host "Dang mo trang xac nhan cap quyen 'workflow' (1 lan duy nhat)..." -ForegroundColor Yellow
-    gh auth refresh -h github.com -s workflow
+if ($LASTEXITCODE -ne 0 -or $authText -notmatch "workflow") {
+    Write-Host "Dang mo trang dang nhap GitHub va cap quyen 'workflow'..." -ForegroundColor Yellow
+    gh auth login --hostname github.com --git-protocol https --web --clipboard --scopes workflow
     if ($LASTEXITCODE -ne 0) { exit 1 }
 }
 
@@ -26,7 +19,7 @@ $fullRepo = "$ghUser/$RepoName"
 
 $hasOrigin = (git remote 2>$null) -contains "origin"
 if (-not $hasOrigin) {
-    $visibility = if ($Public) { "--public" } else { "--private" }
+    $visibility = if ($Private) { "--private" } else { "--public" }
     Write-Host "Tao repo $fullRepo ($visibility)..." -ForegroundColor Cyan
     gh repo create $fullRepo $visibility --source . --remote origin --push
 } else {
