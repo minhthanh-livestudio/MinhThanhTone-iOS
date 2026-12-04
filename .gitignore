@@ -1,0 +1,8 @@
+build/
+dist/
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+.DS_Store
+Thumbs.db
+__pycache__/

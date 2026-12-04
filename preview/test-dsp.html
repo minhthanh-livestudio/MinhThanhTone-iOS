@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MT Karaoke Tone — Test Bộ Lọc Âm Thanh Trên Windows</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1320;
+      --card: #191f31;
+      --gold: #f59e0b;
+      --cyan: #22d3ee;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; color: var(--gold); }
+    p.sub { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .file-box {
+      padding: 14px;
+      border: 1px dashed rgba(245, 158, 11, 0.5);
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.06);
+      margin-bottom: 16px;
+    }
+    audio { width: 100%; margin-top: 10px; }
+    .tone-badge {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+      padding: 12px 14px;
+      background: rgba(0,0,0,0.28);
+      border-radius: 12px;
+    }
+    .tone-val { font-size: 24px; font-weight: 700; color: var(--gold); }
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    button {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.up { color: var(--gold); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.14); }
+    button.down { color: var(--cyan); border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.14); }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .row-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .note { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>MT Karaoke Tone — Test DSP Stereo</h1>
+    <p class="sub">Dùng chung bộ lọc <code>PitchEngine.js</code> chạy trên iPhone để nghe thử trực tiếp trên Windows.</p>
+
+    <div class="file-box">
+      <label for="audioFile"><strong>Chọn 1 file nhạc (.mp3, .wav, .m4a):</strong></label><br /><br />
+      <input id="audioFile" type="file" accept="audio/*" />
+      <audio id="player" controls></audio>
+    </div>
+
+    <div class="tone-badge">
+      <div>
+        <div style="font-size:11px; color:#9ca3af;">TONE HIỆN TẠI</div>
+        <div id="toneText" class="tone-val">0 (Gốc)</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px; color:#9ca3af;">TỐC ĐỘ (TEMPO)</div>
+        <div id="tempoText" style="font-size:18px; font-weight:700; color:#22d3ee;">1.00x</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="down" data-step="-1">-1</button>
+      <button class="down" data-step="-0.5">-0.5</button>
+      <button id="btnReset">Gốc (0)</button>
+      <button class="up" data-step="0.5">+0.5</button>
+      <button class="up" data-step="1">+1</button>
+    </div>
+
+    <input id="toneSlider" type="range" min="-12" max="12" step="0.5" value="0" />
+    <div class="row-label"><span>-12 bán cung</span><span>0</span><span>+12 bán cung</span></div>
+
+    <div style="margin-top: 14px;">
+      <input id="tempoSlider" type="range" min="0.5" max="1.5" step="0.05" value="1" style="accent-color:#22d3ee;" />
+      <div class="row-label"><span>0.50x (Chậm)</span><span>1.00x</span><span>1.50x (Nhanh)</span></div>
+    </div>
+
+    <div class="note">
+      Mẹo: Mở file này bằng trình duyệt (Chrome/Edge) qua VS Code Live Server hoặc <code>python -m http.server</code> trong thư mục dự án, chọn bài hát rồi kéo thanh Tone để kiểm tra độ mượt stereo trước khi cài lên iPhone.
+    </div>
+  </div>
+
+  <script src="../MinhThanhTone/Resources/PitchEngine.js"></script>
+  <script>
+    (function () {
+      const fileInput = document.getElementById("audioFile");
+      const audioEl = document.getElementById("player");
+      const toneSlider = document.getElementById("toneSlider");
+      const tempoSlider = document.getElementById("tempoSlider");
+      const toneText = document.getElementById("toneText");
+      const tempoText = document.getElementById("tempoText");
+
+      let ctx = null;
+      let source = null;
+      let proc = null;
+      let dsp = null;
+      let semitones = 0;
+
+      function formatTone(val) {
+        if (Math.abs(val) < 0.001) return "0 (Gốc)";
+        return (val > 0 ? "+" : "") + (Number.isInteger(val) ? String(val) : val.toFixed(1));
+      }
+
+      function setTone(val) {
+        semitones = Math.max(-12, Math.min(12, Math.round(val * 2) / 2));
+        toneSlider.value = String(semitones);
+        toneText.textContent = formatTone(semitones);
+        if (dsp) dsp.setSemitones(semitones);
+      }
+
+      function initAudio() {
+        if (ctx) {
+          if (ctx.state === "suspended") ctx.resume();
+          return;
+        }
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        ctx = new Ctx();
+        dsp = new window.MTKaraokePitch.StereoPitchShifterDSP(ctx.sampleRate);
+        dsp.setSemitones(semitones);
+        source = ctx.createMediaElementSource(audioEl);
+        proc = ctx.createScriptProcessor(2048, 2, 2);
+        proc.onaudioprocess = (ev) => {
+          const inL = ev.inputBuffer.getChannelData(0);
+          const inR = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : inL;
+          const outL = ev.outputBuffer.getChannelData(0);
+          const outR = ev.outputBuffer.numberOfChannels > 1 ? ev.outputBuffer.getChannelData(1) : outL;
+          dsp.processBlock(inL, inR, outL, outR);
+        };
+        source.connect(proc);
+        proc.connect(ctx.destination);
+      }
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        audioEl.src = URL.createObjectURL(file);
+        audioEl.preservesPitch = true;
+        audioEl.play().catch(() => {});
+      });
+
+      audioEl.addEventListener("play", initAudio);
+
+      document.querySelectorAll("button[data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          initAudio();
+          setTone(semitones + parseFloat(btn.getAttribute("data-step")));
+        });
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        initAudio();
+        setTone(0);
+      });
+
+      toneSlider.addEventListener("input", () => {
+        initAudio();
+        setTone(parseFloat(toneSlider.value));
+      });
+
+      tempoSlider.addEventListener("input", () => {
+        const rate = parseFloat(tempoSlider.value);
+        tempoText.textContent = rate.toFixed(2) + "x";
+        audioEl.preservesPitch = true;
+        audioEl.playbackRate = rate;
+      });
+    })();
+  </script>
+</body>
+</html>

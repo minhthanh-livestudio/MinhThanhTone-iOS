@@ -1,0 +1,29 @@
+name: MinhThanhTone
+options:
+  bundleIdPrefix: com.minhthanh
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+
+targets:
+  MinhThanhTone:
+    type: application
+    platform: iOS
+    sources:
+      - path: MinhThanhTone
+        excludes:
+          - "Resources/**"
+      - path: MinhThanhTone/Resources
+        buildPhase: resources
+    info:
+      path: MinhThanhTone/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.minhthanh.karaoketone
+        PRODUCT_NAME: MinhThanhTone
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
